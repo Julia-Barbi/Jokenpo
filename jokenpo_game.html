@@ -1,0 +1,409 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #app {
+    min-height: 600px;
+    background: linear-gradient(180deg, #0d0b1e 0%, #1a0f2e 30%, #2d1b4e 55%, #5c2d6e 75%, #c4714a 90%, #e8a06a 100%);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 24px 40px;
+    position: relative;
+    overflow: hidden;
+    font-family: var(--font-sans);
+  }
+
+  .stars {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    animation: twinkle var(--d, 3s) ease-in-out infinite alternate;
+    opacity: var(--op, 0.7);
+  }
+  @keyframes twinkle { from { opacity: 0.2; transform: scale(0.8); } to { opacity: 1; transform: scale(1.2); } }
+
+  .moon {
+    position: absolute;
+    top: 18px; right: 48px;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: #f5d98b;
+    box-shadow: 0 0 24px 8px rgba(245, 217, 139, 0.35);
+    opacity: 0.92;
+  }
+  .moon-shadow {
+    position: absolute;
+    top: -4px; left: 10px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: #2d1b4e;
+    opacity: 0.85;
+  }
+
+  .screen { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
+
+  .title {
+    font-size: 28px; font-weight: 500;
+    color: #f0e6ff;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    text-align: center;
+    text-shadow: 0 0 24px rgba(180,140,255,0.5);
+  }
+  .subtitle {
+    font-size: 13px;
+    color: rgba(220,200,255,0.6);
+    letter-spacing: 1px;
+    margin-bottom: 36px;
+    text-align: center;
+  }
+
+  .glass-card {
+    background: rgba(255,255,255,0.06);
+    border: 0.5px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 28px 28px 24px;
+    width: 100%;
+    backdrop-filter: blur(2px);
+  }
+
+  .player-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 24px;
+  }
+  .player-input-group { display: flex; flex-direction: column; gap: 8px; }
+  .player-label {
+    font-size: 11px; letter-spacing: 1.5px; color: rgba(210,180,255,0.7);
+    text-transform: uppercase;
+  }
+  .player-input {
+    background: rgba(255,255,255,0.08) !important;
+    border: 0.5px solid rgba(200,160,255,0.35) !important;
+    border-radius: 10px !important;
+    color: #f0e6ff !important;
+    font-size: 15px !important;
+    padding: 10px 14px !important;
+    height: auto !important;
+    outline: none;
+  }
+  .player-input::placeholder { color: rgba(200,170,255,0.4); }
+  .player-input:focus { border-color: rgba(200,160,255,0.7) !important; box-shadow: 0 0 0 2px rgba(160,100,255,0.15) !important; }
+
+  .start-btn {
+    width: 100%; padding: 13px;
+    background: linear-gradient(135deg, #7c4dcd, #c46fa0);
+    border: none; border-radius: 12px;
+    color: #fff; font-size: 16px; font-weight: 500;
+    cursor: pointer; letter-spacing: 0.5px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .start-btn:hover { opacity: 0.9; transform: scale(1.01); }
+  .start-btn:active { transform: scale(0.98); opacity: 0.8; }
+
+  .weapons-section { width: 100%; }
+  .weapons-label { font-size: 12px; color: rgba(210,180,255,0.65); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 12px; text-align: center; }
+  .weapons-grid { display: flex; gap: 12px; justify-content: center; margin-bottom: 0; }
+  .weapon-btn {
+    flex: 1; max-width: 130px;
+    padding: 18px 12px 14px;
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(200,160,255,0.2);
+    border-radius: 16px;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    transition: all 0.15s; color: #e0d4ff;
+    font-size: 13px; font-weight: 500;
+  }
+  .weapon-btn:hover { background: rgba(200,160,255,0.15); border-color: rgba(200,160,255,0.5); transform: translateY(-3px); }
+  .weapon-btn.selected { background: rgba(180,100,255,0.28); border-color: #b46fff; transform: translateY(-3px); }
+  .weapon-icon { font-size: 32px; line-height: 1; }
+
+  .vs-row {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    gap: 12px; align-items: center;
+    width: 100%; margin-bottom: 16px;
+  }
+  .player-pick-card {
+    background: rgba(255,255,255,0.06);
+    border: 0.5px solid rgba(255,255,255,0.14);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+  .pick-name { font-size: 11px; color: rgba(200,170,255,0.65); letter-spacing: 1px; margin-bottom: 8px; }
+  .pick-icon { font-size: 40px; min-height: 48px; line-height: 48px; }
+  .pick-label { font-size: 13px; color: rgba(230,210,255,0.85); margin-top: 6px; }
+  .vs-badge {
+    background: rgba(200,160,255,0.15);
+    border: 0.5px solid rgba(200,160,255,0.35);
+    border-radius: 50%; width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; color: rgba(220,190,255,0.8);
+    letter-spacing: 1px;
+  }
+
+  .result-banner {
+    width: 100%; text-align: center;
+    padding: 14px; border-radius: 12px;
+    font-size: 17px; font-weight: 500;
+    margin-bottom: 16px;
+    letter-spacing: 0.3px;
+  }
+  .result-banner.p1wins { background: rgba(100,200,160,0.18); border: 0.5px solid rgba(100,200,160,0.4); color: #a0f0d0; }
+  .result-banner.p2wins { background: rgba(200,120,180,0.18); border: 0.5px solid rgba(200,120,180,0.4); color: #f0b0e0; }
+  .result-banner.draw { background: rgba(200,160,100,0.15); border: 0.5px solid rgba(200,160,100,0.35); color: #f0d090; }
+
+  .score-row {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    gap: 8px; align-items: center;
+    width: 100%; margin-bottom: 20px;
+  }
+  .score-card { background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.13); border-radius: 12px; padding: 12px 16px; text-align: center; }
+  .score-player { font-size: 11px; color: rgba(200,170,255,0.6); letter-spacing: 1px; margin-bottom: 4px; }
+  .score-val { font-size: 26px; font-weight: 500; color: #e8d8ff; }
+  .score-sep { font-size: 13px; color: rgba(200,170,255,0.5); }
+
+  .action-row { display: flex; gap: 12px; width: 100%; }
+  .play-btn {
+    flex: 2; padding: 13px;
+    background: linear-gradient(135deg, #7c4dcd, #c46fa0);
+    border: none; border-radius: 12px;
+    color: #fff; font-size: 15px; font-weight: 500;
+    cursor: pointer; letter-spacing: 0.5px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .play-btn:disabled { opacity: 0.4; cursor: default; }
+  .play-btn:not(:disabled):hover { opacity: 0.9; transform: scale(1.01); }
+  .play-btn:not(:disabled):active { transform: scale(0.98); }
+  .reset-btn {
+    flex: 1; padding: 13px;
+    background: rgba(255,255,255,0.07);
+    border: 0.5px solid rgba(200,160,255,0.3);
+    border-radius: 12px;
+    color: rgba(220,200,255,0.7); font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .reset-btn:hover { background: rgba(200,160,255,0.12); }
+
+  .rules-toggle { margin-top: 18px; }
+  .rules-link { font-size: 12px; color: rgba(200,170,255,0.5); cursor: pointer; letter-spacing: 0.5px; text-decoration: underline; text-underline-offset: 3px; }
+  .rules-link:hover { color: rgba(200,170,255,0.85); }
+  .rules-box {
+    margin-top: 10px; background: rgba(255,255,255,0.05);
+    border: 0.5px solid rgba(200,160,255,0.2); border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12px; color: rgba(210,185,255,0.7); line-height: 2;
+    display: none;
+  }
+  .rules-box.open { display: block; }
+
+  .section-label { font-size: 12px; color: rgba(210,180,255,0.65); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 12px; text-align: center; }
+  .turn-indicator { font-size: 13px; color: rgba(220,200,255,0.7); text-align: center; margin-bottom: 12px; }
+  .phase-label { font-size: 19px; font-weight: 500; color: #e8d8ff; text-align: center; margin-bottom: 6px; }
+</style>
+
+<div id="app">
+  <div class="stars" id="stars"></div>
+  <div class="moon"><div class="moon-shadow"></div></div>
+
+  <div class="screen">
+    <div class="title">JoKenPo</div>
+    <div class="subtitle">pedra · papel · tesoura</div>
+
+    <div class="glass-card" id="setup-card">
+      <div class="player-row">
+        <div class="player-input-group">
+          <div class="player-label">Jogador 1</div>
+          <input class="player-input" id="name1" type="text" placeholder="Seu nome..." autocomplete="off" />
+        </div>
+        <div class="player-input-group">
+          <div class="player-label">Jogador 2</div>
+          <input class="player-input" id="name2" type="text" placeholder="Seu nome..." autocomplete="off" />
+        </div>
+      </div>
+      <button class="start-btn" onclick="startGame()">Começar o jogo</button>
+    </div>
+
+    <div class="glass-card" id="game-card" style="display:none;">
+      <div class="score-row">
+        <div class="score-card">
+          <div class="score-player" id="score-name1">—</div>
+          <div class="score-val" id="score1">0</div>
+        </div>
+        <div class="score-sep">×</div>
+        <div class="score-card">
+          <div class="score-player" id="score-name2">—</div>
+          <div class="score-val" id="score2">0</div>
+        </div>
+      </div>
+
+      <div id="result-area" style="display:none;">
+        <div class="vs-row">
+          <div class="player-pick-card">
+            <div class="pick-name" id="pick-name1">—</div>
+            <div class="pick-icon" id="pick-icon1">—</div>
+            <div class="pick-label" id="pick-lbl1">—</div>
+          </div>
+          <div class="vs-badge">vs</div>
+          <div class="player-pick-card">
+            <div class="pick-name" id="pick-name2">—</div>
+            <div class="pick-icon" id="pick-icon2">—</div>
+            <div class="pick-label" id="pick-lbl2">—</div>
+          </div>
+        </div>
+        <div class="result-banner" id="result-banner"></div>
+      </div>
+
+      <div id="pick-phase">
+        <div id="pick-step-p1">
+          <div class="phase-label" id="phase-label">Escolha sua arma</div>
+          <div class="turn-indicator" id="turn-indicator"></div>
+          <div class="weapons-grid">
+            <button class="weapon-btn" onclick="pickWeapon('pedra', this)">
+              <span class="weapon-icon">🪨</span>Pedra
+            </button>
+            <button class="weapon-btn" onclick="pickWeapon('papel', this)">
+              <span class="weapon-icon">📄</span>Papel
+            </button>
+            <button class="weapon-btn" onclick="pickWeapon('tesoura', this)">
+              <span class="weapon-icon">✂️</span>Tesoura
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row" style="margin-top:20px;">
+        <button class="play-btn" id="play-btn" onclick="resolveRound()" disabled>Revelar resultado</button>
+        <button class="reset-btn" onclick="resetGame()">Reiniciar</button>
+      </div>
+
+      <div class="rules-toggle">
+        <div class="rules-link" onclick="toggleRules()">ver regras do jogo</div>
+        <div class="rules-box" id="rules-box">
+          🪨 Pedra vence Tesoura<br>
+          📄 Papel vence Pedra<br>
+          ✂️ Tesoura vence Papel<br>
+          🤝 Mesma arma = Empate
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const icons = { pedra: '🪨', papel: '📄', tesoura: '✂️' };
+  const labels = { pedra: 'Pedra', papel: 'Papel', tesoura: 'Tesoura' };
+
+  let p1 = '', p2 = '', score1 = 0, score2 = 0;
+  let move1 = null, move2 = null, turn = 1;
+
+  function makeStars() {
+    const c = document.getElementById('stars');
+    for (let i = 0; i < 80; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const sz = Math.random() * 2.2 + 0.6;
+      s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*72}%;left:${Math.random()*100}%;--d:${(Math.random()*3+2).toFixed(1)}s;--op:${(Math.random()*0.5+0.4).toFixed(2)};animation-delay:${(Math.random()*4).toFixed(1)}s`;
+      c.appendChild(s);
+    }
+  }
+  makeStars();
+
+  function startGame() {
+    p1 = document.getElementById('name1').value.trim() || 'Jogador 1';
+    p2 = document.getElementById('name2').value.trim() || 'Jogador 2';
+    document.getElementById('setup-card').style.display = 'none';
+    document.getElementById('game-card').style.display = 'block';
+    document.getElementById('score-name1').textContent = p1;
+    document.getElementById('score-name2').textContent = p2;
+    setTurn(1);
+  }
+
+  function setTurn(t) {
+    turn = t;
+    move1 = null; move2 = null;
+    document.getElementById('result-area').style.display = 'none';
+    document.getElementById('pick-phase').style.display = 'block';
+    document.getElementById('play-btn').disabled = true;
+    document.querySelectorAll('.weapon-btn').forEach(b => b.classList.remove('selected'));
+    document.getElementById('phase-label').textContent = turn === 1 ? `${p1}, escolha sua arma` : `${p2}, escolha sua arma`;
+    document.getElementById('turn-indicator').textContent = turn === 1 ? `(${p2} aguarda...)` : '';
+  }
+
+  function pickWeapon(w, btn) {
+    document.querySelectorAll('.weapon-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    if (turn === 1) {
+      move1 = w;
+      setTimeout(() => setTurn(2), 320);
+    } else {
+      move2 = w;
+      document.getElementById('play-btn').disabled = false;
+      document.getElementById('phase-label').textContent = 'Prontos!';
+      document.getElementById('turn-indicator').textContent = 'Clique em Revelar resultado';
+    }
+  }
+
+  function resolveRound() {
+    document.getElementById('pick-phase').style.display = 'none';
+    document.getElementById('result-area').style.display = 'block';
+
+    document.getElementById('pick-name1').textContent = p1;
+    document.getElementById('pick-name2').textContent = p2;
+    document.getElementById('pick-icon1').textContent = icons[move1];
+    document.getElementById('pick-icon2').textContent = icons[move2];
+    document.getElementById('pick-lbl1').textContent = labels[move1];
+    document.getElementById('pick-lbl2').textContent = labels[move2];
+
+    const banner = document.getElementById('result-banner');
+    banner.className = 'result-banner';
+
+    const wins = { pedra: 'tesoura', papel: 'pedra', tesoura: 'papel' };
+    if (move1 === move2) {
+      banner.textContent = 'Empate! Nenhum ponto.';
+      banner.classList.add('draw');
+    } else if (wins[move1] === move2) {
+      score1++;
+      document.getElementById('score1').textContent = score1;
+      banner.textContent = `${p1} venceu essa rodada!`;
+      banner.classList.add('p1wins');
+    } else {
+      score2++;
+      document.getElementById('score2').textContent = score2;
+      banner.textContent = `${p2} venceu essa rodada!`;
+      banner.classList.add('p2wins');
+    }
+
+    document.getElementById('play-btn').textContent = 'Jogar novamente';
+    document.getElementById('play-btn').disabled = false;
+    document.getElementById('play-btn').onclick = nextRound;
+  }
+
+  function nextRound() {
+    document.getElementById('play-btn').textContent = 'Revelar resultado';
+    document.getElementById('play-btn').onclick = resolveRound;
+    setTurn(1);
+  }
+
+  function resetGame() {
+    score1 = 0; score2 = 0;
+    document.getElementById('score1').textContent = '0';
+    document.getElementById('score2').textContent = '0';
+    document.getElementById('play-btn').textContent = 'Revelar resultado';
+    document.getElementById('play-btn').onclick = resolveRound;
+    setTurn(1);
+  }
+
+  function toggleRules() {
+    document.getElementById('rules-box').classList.toggle('open');
+  }
+</script>
